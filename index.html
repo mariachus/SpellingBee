@@ -7,17 +7,42 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 40%, #e0e7ff 100%);
+            font-family: 'Rubik', sans-serif;
+            background:
+                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.22) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 45% at 85% 20%, rgba(168, 85, 247, 0.18) 0%, transparent 55%),
+                #101014;
             min-height: 100vh;
+            color: #ffffff;
         }
-        .font-display { font-family: 'Fredoka', sans-serif; }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #38bdf8, #a855f7, #facc15);
+            pointer-events: none;
+            z-index: 20;
+        }
+        .font-display {
+            font-family: 'Anton', 'Rubik', sans-serif;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+        .fn-panel {
+            background: rgba(24, 24, 30, 0.92);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
     </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="text-white antialiased">
     <!-- Toast Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
 
@@ -25,20 +50,20 @@
         <!-- Header -->
         <header class="flex flex-wrap items-center justify-between gap-4 mb-8">
             <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-amber-400 flex items-center justify-center text-2xl shadow-md">🐝</div>
+                <div class="w-12 h-12 rounded-2xl bg-[#f7ff19] text-[#101014] flex items-center justify-center text-2xl shadow-lg">🐝</div>
                 <div>
-                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-indigo-950">Year 5 Spell Bee</h1>
-                    <p class="text-sm text-slate-600">Teacher Portal – Create weekly lists, record audio & share with class</p>
+                    <h1 class="font-display text-2xl sm:text-3xl text-white tracking-wide">Year 5 Spell Bee</h1>
+                    <p class="text-sm text-zinc-400">Teacher Portal – Create weekly lists, record audio & share with class</p>
                 </div>
             </div>
         </header>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <!-- Sidebar: Saved Lists -->
-            <aside class="bg-white/95 backdrop-blur rounded-3xl shadow-lg border border-amber-200/80 p-5 flex flex-col">
+            <aside class="fn-panel rounded-3xl p-5 flex flex-col">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-display font-bold text-lg text-slate-800">Saved Lists</h2>
-                    <button onclick="createNewList()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-3 py-1.5 rounded-xl transition">
+                    <h2 class="font-display text-lg text-white tracking-wide">Saved Lists</h2>
+                    <button onclick="createNewList()" class="bg-[#0078f2] hover:bg-[#1a88ff] text-white text-xs font-bold uppercase tracking-wider px-3.5 py-2 rounded-xl transition">
                         + New
                     </button>
                 </div>
@@ -47,14 +72,14 @@
 
             <!-- Main Editor -->
             <main class="md:col-span-2 flex flex-col gap-6">
-                <section class="bg-white/95 backdrop-blur rounded-3xl shadow-lg border border-amber-200/80 p-6">
+                <section class="fn-panel rounded-3xl p-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                        <h2 class="font-display font-bold text-xl text-indigo-950">Edit Spelling List</h2>
+                        <h2 class="font-display text-xl text-white tracking-wide">Edit Spelling List</h2>
                         <div class="flex gap-2">
-                            <button onclick="openKidPreviewPage()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-sm px-4 py-2 rounded-xl shadow-sm transition">
+                            <button onclick="openKidPreviewPage()" class="bg-[#f7ff19] hover:bg-white text-[#101014] font-bold text-sm px-4 py-2 rounded-xl shadow-sm transition">
                                 Preview for Kids ↗
                             </button>
-                            <button onclick="deleteCurrentList()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm px-3 py-2 rounded-xl transition">
+                            <button onclick="deleteCurrentList()" class="bg-white/10 hover:bg-rose-500/20 text-zinc-200 hover:text-rose-300 font-semibold text-sm px-3 py-2 rounded-xl transition border border-white/10">
                                 Delete
                             </button>
                         </div>
@@ -62,46 +87,41 @@
 
                     <!-- List Title -->
                     <div class="mb-4">
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">List Title</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">List Title</label>
                         <input id="editor-title" type="text" placeholder="e.g. Week 4 – Silent Letters"
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none">
+                            class="w-full px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white placeholder:text-zinc-500 focus:border-[#f7ff19] focus:ring-2 focus:ring-[#f7ff19]/20 outline-none">
                     </div>
 
                     <!-- Language Chips -->
                     <div class="mb-5">
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Language</label>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Language</label>
                         <div class="flex gap-2">
                             <button id="lang-en" type="button" onclick="setEditorLang('en')" class="px-4 py-2 rounded-xl text-sm font-bold border transition">🇬🇧 English</button>
                             <button id="lang-mt" type="button" onclick="setEditorLang('mt')" class="px-4 py-2 rounded-xl text-sm font-bold border transition">🇲🇹 Maltese</button>
                         </div>
                     </div>
 
-                    <!-- Words Textarea -->
+                    <!-- Words / Sentences Dynamic Input List -->
                     <div class="mb-5">
-                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Words (one per line)</label>
-                        <textarea id="editor-words" rows="6" placeholder="beautiful&#10;believe&#10;calendar"
-                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none font-mono text-sm"></textarea>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Words or Sentences</label>
+                        <div id="word-rows-container" class="flex flex-col gap-2.5 mb-3"></div>
+                        <button type="button" onclick="addNewWordRow(true)" class="bg-white/10 hover:bg-white/20 text-white text-sm font-bold px-4 py-2.5 rounded-xl border border-white/15 transition">
+                            + Add Word / Sentence
+                        </button>
                     </div>
 
                     <div class="flex flex-wrap gap-3">
-                        <button onclick="saveAndActivate()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold px-6 py-3 rounded-xl shadow-md transition">
+                        <button onclick="saveAndActivate()" class="bg-[#0078f2] hover:bg-[#1a88ff] text-white font-display tracking-wide px-6 py-3 rounded-xl shadow-md transition">
                             Save & Set Active ✓
                         </button>
                     </div>
                 </section>
 
-                <!-- Voice Recording Section -->
-                <section class="bg-white/95 backdrop-blur rounded-3xl shadow-lg border border-amber-200/80 p-6">
-                    <h3 class="font-display font-bold text-lg text-indigo-950 mb-1">Voice Recordings (Optional)</h3>
-                    <p class="text-sm text-slate-500 mb-4">Record your voice for each word. Students will hear your recording automatically on the shared link.</p>
-                    <div id="audio-word-list" class="flex flex-col gap-2"></div>
-                </section>
-
                 <!-- Share with Class Card -->
-                <section class="bg-indigo-950 text-white rounded-3xl shadow-lg p-6">
-                    <h3 class="font-display font-bold text-xl mb-1">Share with Class</h3>
-                    <p class="text-sm text-indigo-200 mb-4">Copy this link and paste it into Microsoft Teams. Students will only see the kid spelling game—never this Teacher Portal.</p>
-                    <button onclick="copyShareLink()" class="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-amber-950 font-display font-bold px-6 py-3 rounded-xl shadow-md transition">
+                <section class="fn-panel rounded-3xl p-6 border-[#f7ff19]/30">
+                    <h3 class="font-display text-xl text-white tracking-wide mb-1">Share with Class</h3>
+                    <p class="text-sm text-zinc-400 mb-4">Copy this link and paste it into Microsoft Teams. Students will only see the kid spelling game—never this Teacher Portal.</p>
+                    <button onclick="copyShareLink()" class="w-full sm:w-auto bg-[#f7ff19] hover:bg-white text-[#101014] font-display tracking-wide px-6 py-3 rounded-xl shadow-md transition">
                         Copy Share Link for Class
                     </button>
                 </section>
@@ -261,10 +281,10 @@
             lists.forEach(list => {
                 const btn = document.createElement('button');
                 const isSelected = list.id === editingListId;
-                btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl border transition ${isSelected ? 'bg-indigo-50 border-indigo-400 text-indigo-950 font-bold' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`;
+                btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl border transition ${isSelected ? 'bg-white/15 border-[#f7ff19] text-white font-bold' : 'bg-white/[0.04] border-white/10 text-zinc-300 hover:bg-white/10'}`;
                 btn.innerHTML = `
                     <div class="truncate text-sm">${list.title || 'Untitled List'}</div>
-                    <div class="text-xs text-slate-500 mt-0.5">${list.lang === 'mt' ? '🇲🇹 Maltese' : '🇬🇧 English'} · ${(list.words || []).length} words</div>
+                    <div class="text-xs text-zinc-400 mt-0.5">${list.lang === 'mt' ? '🇲🇹 Maltese' : '🇬🇧 English'} · ${(list.words || []).length} words</div>
                 `;
                 btn.onclick = () => {
                     applyEditorChangesToList(false);
@@ -280,9 +300,8 @@
             const list = lists.find(l => l.id === id);
             if (!list) return;
             document.getElementById('editor-title').value = list.title || '';
-            document.getElementById('editor-words').value = (list.words || []).join('\n');
             setEditorLang(list.lang || 'en', false);
-            renderAudioWordList();
+            renderWordRows();
         }
 
         function setEditorLang(lang, save = true) {
@@ -291,11 +310,11 @@
             const enBtn = document.getElementById('lang-en');
             const mtBtn = document.getElementById('lang-mt');
             if (lang === 'mt') {
-                mtBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-indigo-600 text-white border-indigo-600 transition';
-                enBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-white text-slate-700 border-slate-300 transition';
+                mtBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-[#0078f2] text-white border-[#0078f2] transition';
+                enBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-white/[0.04] text-zinc-300 border-white/15 hover:bg-white/10 transition';
             } else {
-                enBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-indigo-600 text-white border-indigo-600 transition';
-                mtBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-white text-slate-700 border-slate-300 transition';
+                enBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-[#0078f2] text-white border-[#0078f2] transition';
+                mtBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-white/[0.04] text-zinc-300 border-white/15 hover:bg-white/10 transition';
             }
             if (save) saveListsToStorage();
         }
@@ -304,9 +323,9 @@
             const list = getEditingList();
             if (!list) return;
             list.title = document.getElementById('editor-title').value.trim() || 'Untitled List';
-            list.words = document.getElementById('editor-words').value
-                .split('\n')
-                .map(w => w.trim())
+            const inputs = document.querySelectorAll('#word-rows-container input[data-word-input]');
+            list.words = Array.from(inputs)
+                .map(inp => inp.value.trim())
                 .filter(Boolean);
             if (!list.audio) list.audio = {};
             if (showFeedback) showToast('List saved!');
@@ -317,98 +336,116 @@
             activeListId = editingListId;
             saveListsToStorage();
             renderTeacherSidebar();
-            renderAudioWordList();
+            renderWordRows();
             showToast('Saved & set active!');
         }
-
-        function createNewList() {
-            applyEditorChangesToList(false);
-            const newList = {
-                id: 'list-' + Date.now(),
-                title: 'New Spelling List',
-                lang: 'en',
-                words: ['example'],
-                audio: {}
-            };
-            lists.unshift(newList);
-            editingListId = newList.id;
-            activeListId = newList.id;
-            saveListsToStorage();
-            renderTeacherSidebar();
-            loadEditorFields(editingListId);
-            showToast('Created new list.');
-        }
-
-        function deleteCurrentList() {
-            if (lists.length <= 1) {
-                showToast('You need at least one list.', 'info');
-                return;
-            }
-            const deletedId = editingListId;
-            lists = lists.filter(l => l.id !== deletedId);
-            editingListId = lists[0].id;
-            activeListId = lists[0].id;
-            saveListsToStorage();
-            if (window.cloudDeleteList) window.cloudDeleteList(deletedId);
-            renderTeacherSidebar();
-            loadEditorFields(editingListId);
-            showToast('List deleted.', 'info');
-        }
-
-        function renderAudioWordList() {
+        function renderWordRows(focusIndex = -1) {
             const list = getEditingList();
-            const container = document.getElementById('audio-word-list');
+            const container = document.getElementById('word-rows-container');
+            if (!container) return;
             container.innerHTML = '';
-            const words = (list && list.words) || [];
-            if (words.length === 0) {
-                container.innerHTML = '<p class="text-sm text-slate-400">Add words above to record audio clips.</p>';
-                return;
+
+            if (!list.words || list.words.length === 0) {
+                list.words = [''];
             }
-            words.forEach(word => {
-                const hasAudio = list.audio && !!list.audio[word];
-                const isRec = recordingWord === word;
+
+            list.words.forEach((word, idx) => {
+                const trimmed = (word || '').trim();
+                const hasAudio = trimmed && list.audio && !!list.audio[trimmed];
+                const isRec = trimmed && recordingWord === trimmed;
+
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5';
-                row.innerHTML = `<span class="font-medium text-sm text-slate-800">${word}</span>`;
+                row.className = 'flex items-center gap-2';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = word;
+                input.setAttribute('data-word-input', idx);
+                input.placeholder = 'Enter a word or sentence...';
+                input.className = 'flex-1 px-4 py-2.5 rounded-xl bg-black/40 border border-white/15 text-white placeholder:text-zinc-500 focus:border-[#f7ff19] focus:ring-2 focus:ring-[#f7ff19]/20 outline-none text-sm';
+
                 const actions = document.createElement('div');
-                actions.className = 'flex items-center gap-2';
+                actions.className = 'flex items-center gap-1.5 shrink-0';
 
-                const recBtn = document.createElement('button');
-                recBtn.textContent = isRec ? 'Stop ■' : 'Record ●';
-                recBtn.className = isRec
-                    ? 'bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg'
-                    : 'bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg';
-                recBtn.onclick = () => toggleRecordWord(word);
-                actions.appendChild(recBtn);
+                const updateRowActions = () => {
+                    const currentVal = input.value.trim();
+                    actions.innerHTML = '';
+                    if (currentVal) {
+                        const rowHasAudio = list.audio && !!list.audio[currentVal];
+                        const rowIsRec = recordingWord === currentVal;
 
-                if (hasAudio) {
-                    const playBtn = document.createElement('button');
-                    playBtn.textContent = 'Play ▶';
-                    playBtn.className = 'bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-bold px-3 py-1.5 rounded-lg';
-                    playBtn.onclick = () => new Audio(list.audio[word]).play();
-                    actions.appendChild(playBtn);
+                        const recBtn = document.createElement('button');
+                        recBtn.type = 'button';
+                        recBtn.textContent = rowIsRec ? 'Stop ■' : 'Record ●';
+                        recBtn.className = rowIsRec
+                            ? 'bg-rose-600 text-white text-xs font-bold px-3 py-2 rounded-xl'
+                            : 'bg-[#0078f2] hover:bg-[#1a88ff] text-white text-xs font-bold px-3 py-2 rounded-xl';
+                        recBtn.onclick = () => {
+                            list.words[idx] = input.value;
+                            toggleRecordWord(currentVal);
+                        };
+                        actions.appendChild(recBtn);
 
-                    const delBtn = document.createElement('button');
-                    delBtn.textContent = 'Delete';
-                    delBtn.className = 'bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg';
-                    delBtn.onclick = () => {
-                        delete list.audio[word];
-                        saveListsToStorage();
-                        renderAudioWordList();
+                        if (rowHasAudio) {
+                            const playBtn = document.createElement('button');
+                            playBtn.type = 'button';
+                            playBtn.textContent = 'Play ▶';
+                            playBtn.className = 'bg-[#f7ff19] hover:bg-white text-[#101014] text-xs font-bold px-3 py-2 rounded-xl';
+                            playBtn.onclick = () => new Audio(list.audio[currentVal]).play();
+                            actions.appendChild(playBtn);
+                        }
+                    }
+
+                    const removeBtn = document.createElement('button');
+                    removeBtn.type = 'button';
+                    removeBtn.title = 'Remove row';
+                    removeBtn.textContent = '✕';
+                    removeBtn.className = 'bg-white/10 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-300 text-xs font-bold px-2.5 py-2 rounded-xl transition';
+                    removeBtn.onclick = () => {
+                        list.words.splice(idx, 1);
+                        if (list.words.length === 0) list.words.push('');
+                        renderWordRows();
                     };
-                    actions.appendChild(delBtn);
-                }
+                    actions.appendChild(removeBtn);
+                };
 
+                input.addEventListener('input', () => {
+                    list.words[idx] = input.value;
+                    updateRowActions();
+                });
+
+                input.addEventListener('keydown', e => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        list.words[idx] = input.value;
+                        addNewWordRow(true);
+                    }
+                });
+
+                updateRowActions();
+                row.appendChild(input);
                 row.appendChild(actions);
                 container.appendChild(row);
+
+                if (idx === focusIndex) {
+                    setTimeout(() => input.focus(), 0);
+                }
             });
+        }
+
+        function addNewWordRow(focusNew = true) {
+            const list = getEditingList();
+            if (!list) return;
+            if (!Array.isArray(list.words)) list.words = [];
+            list.words.push('');
+            renderWordRows(focusNew ? list.words.length - 1 : -1);
         }
 
         async function toggleRecordWord(word) {
             if (recordingWord === word && mediaRecorder) {
                 mediaRecorder.stop();
                 recordingWord = null;
-                renderAudioWordList();
+                renderWordRows();
                 return;
             }
             try {
@@ -425,14 +462,14 @@
                         if (!list.audio) list.audio = {};
                         list.audio[word] = reader.result;
                         saveListsToStorage();
-                        renderAudioWordList();
+                        renderWordRows();
                         showToast(`Saved audio for "${word}"`);
                     };
                     reader.readAsDataURL(blob);
                     stream.getTracks().forEach(t => t.stop());
                 };
                 mediaRecorder.start();
-                renderAudioWordList();
+                renderWordRows();
             } catch (e) {
                 showToast('Microphone access denied or unavailable.', 'error');
             }
@@ -447,48 +484,135 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${list.title || 'Year 5 Spell Bee'}</title>
 <script src="https://cdn.tailwindcss.com"><\/script>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#fffbeb,#fef3c7,#e0e7ff);min-height:100vh}.font-display{font-family:'Fredoka',sans-serif}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:ital,wght@0,500;0,700;0,800;1,700;1,900&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Rubik', sans-serif;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.28) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 45% at 85% 20%, rgba(168, 85, 247, 0.22) 0%, transparent 55%),
+      #101014;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #38bdf8, #a855f7, #facc15);
+    pointer-events: none;
+    z-index: 20;
+  }
+  .font-display { font-family: 'Anton', 'Rubik', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+  .fn-panel {
+    background: rgba(24, 24, 30, 0.92);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .fn-btn-yellow {
+    background: #f7ff19; color: #101014;
+    box-shadow: 0 8px 28px rgba(247, 255, 25, 0.28);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+  .fn-btn-yellow:hover { background: #ffffff; transform: translateY(-1px); }
+  .fn-btn-blue {
+    background: #0078f2; color: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 120, 242, 0.35);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+  .fn-btn-blue:hover { background: #1a88ff; transform: translateY(-1px); }
+  .fn-btn-green { background: #22c55e; color: #052e16; transition: filter 0.15s ease; }
+  .fn-btn-green:hover { filter: brightness(1.08); }
+  .fn-btn-ghost {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f4f4f5;
+    transition: background-color 0.15s ease;
+  }
+  .fn-btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+</style>
 </head>
-<body class="text-slate-800 flex items-center justify-center min-h-screen p-4">
-<main class="max-w-xl w-full bg-white/95 rounded-3xl shadow-xl border border-amber-200 p-6 sm:p-8 text-center">
-  <div class="inline-flex items-center gap-2 bg-amber-400 text-amber-950 font-display font-bold px-4 py-1 rounded-full text-sm mb-3">🐝 Year 5 Spell Bee</div>
-  <h1 id="t" class="font-display text-3xl font-bold text-indigo-950 mb-4"></h1>
-  <div id="v1">
-    <div id="chips" class="flex flex-wrap justify-center gap-2 mb-6"></div>
-    <button onclick="start()" class="w-full bg-indigo-600 text-white font-display font-bold py-4 rounded-2xl text-lg">Start Writing Practice →</button>
-  </div>
-  <div id="v2" class="hidden">
-    <p id="prog" class="text-sm font-bold text-indigo-700 mb-4"></p>
-    <div class="flex justify-center gap-3 mb-4">
-      <button onclick="listen()" class="bg-amber-400 text-amber-950 font-bold px-5 py-2.5 rounded-xl">🔊 Listen</button>
-      <button onclick="document.getElementById('peek').classList.toggle('hidden')" class="bg-slate-100 px-5 py-2.5 rounded-xl font-semibold">👀 Show Word</button>
+<body class="text-white antialiased flex flex-col min-h-screen relative">
+<main class="max-w-2xl w-full mx-auto px-4 py-10 flex-1 flex flex-col justify-center relative z-10">
+  <div class="text-center mb-7">
+    <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 backdrop-blur text-white font-bold uppercase tracking-widest px-4 py-1.5 rounded-full text-xs mb-3">
+      <span>🐝</span><span>Year 5 Spell Bee</span>
     </div>
-    <div id="peek" class="hidden font-display text-2xl font-bold text-indigo-700 mb-3"></div>
-    <input id="inp" class="w-full text-center text-2xl font-display font-bold py-3 px-4 rounded-2xl border-2 border-slate-200 mb-4 outline-none" placeholder="Type here...">
-    <div id="mtkeys" class="hidden flex justify-center gap-2 mb-4"></div>
-    <div id="fb" class="hidden p-3 rounded-xl font-semibold mb-4"></div>
-    <button id="bchk" onclick="chk()" class="w-full bg-indigo-600 text-white font-display font-bold py-3.5 rounded-2xl">Check Spelling ✓</button>
-    <button id="bnxt" onclick="nxt()" class="hidden w-full bg-emerald-600 text-white font-display font-bold py-3.5 rounded-2xl">Next Word →</button>
+    <h1 id="t" class="font-display text-4xl sm:text-5xl text-white tracking-wide"></h1>
+    <p id="lb" class="text-xs font-bold uppercase tracking-[0.2em] text-zinc-400 mt-2"></p>
   </div>
-  <div id="v3" class="hidden">
-    <div class="text-5xl mb-2">🏆</div>
-    <h2 class="font-display text-2xl font-bold mb-2">Well Done!</h2>
-    <p id="sc" class="mb-5 text-slate-600"></p>
-    <button onclick="start()" class="bg-indigo-600 text-white font-bold px-6 py-3 rounded-xl">Practice Again ↺</button>
-  </div>
+
+  <section id="v1" class="fn-panel rounded-3xl p-6 sm:p-8">
+    <div class="flex items-center justify-between mb-5">
+      <h2 class="font-display text-xl text-white tracking-wide">This Week's Words</h2>
+      <span id="wc" class="text-xs font-bold uppercase tracking-wider bg-white/10 text-zinc-200 px-3 py-1 rounded-full"></span>
+    </div>
+    <ol id="chips" class="flex flex-col gap-2 mb-7"></ol>
+    <button onclick="start()" class="fn-btn-yellow w-full font-display text-2xl py-4 rounded-2xl">Play Now →</button>
+  </section>
+
+  <section id="v2" class="hidden fn-panel rounded-2xl p-6 sm:p-8">
+    <div class="flex items-center justify-between mb-4">
+      <button onclick="showList()" class="text-sm font-bold uppercase tracking-wider text-sky-300 hover:text-yellow-300 transition">← Back to Lobby</button>
+      <span id="prog" class="text-sm font-extrabold bg-purple-600/40 border border-purple-400 text-purple-100 px-3 py-1 rounded-md"></span>
+    </div>
+    <div class="w-full bg-slate-900/90 border border-sky-500/40 rounded-full h-3.5 mb-6 overflow-hidden p-0.5">
+      <div id="pbar" class="bg-gradient-to-r from-sky-400 via-cyan-300 to-yellow-300 h-full rounded-full transition-all duration-300" style="width:0%"></div>
+    </div>
+    <div class="flex flex-wrap justify-center gap-4 mb-6">
+      <button onclick="listen()" class="fn-btn-yellow font-display text-lg px-7 py-3 rounded-xl">🔊 Listen</button>
+      <button onclick="document.getElementById('peek').classList.toggle('hidden')" class="fn-btn-ghost font-bold text-sm uppercase tracking-wider px-5 py-3 rounded-xl">👀 Show Word</button>
+    </div>
+    <div id="peek" class="hidden text-center mb-4">
+      <span id="pword" class="inline-block font-display text-3xl tracking-wider text-yellow-300 bg-slate-900/90 px-6 py-2 rounded-xl border-2 border-yellow-400/70"></span>
+    </div>
+    <div class="mb-4">
+      <input id="inp" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="TYPE THE WORD..."
+        class="w-full text-center text-2xl sm:text-3xl font-display tracking-wider py-4 px-5 rounded-xl bg-slate-950/90 text-white border-2 border-sky-400 focus:border-yellow-400 focus:ring-4 focus:ring-yellow-400/25 outline-none transition placeholder:text-slate-500">
+    </div>
+    <div id="mtkeys" class="hidden flex justify-center gap-2.5 mb-5"></div>
+    <div id="fb" class="hidden text-center p-3.5 rounded-xl font-bold uppercase tracking-wide mb-4 border-2"></div>
+    <div class="flex flex-wrap gap-3">
+      <button id="bchk" onclick="chk()" class="fn-btn-blue flex-1 font-display text-xl py-3.5 rounded-xl">Check Spelling ✓</button>
+      <button id="bret" onclick="retry()" class="hidden fn-btn-yellow flex-1 font-display text-xl py-3.5 rounded-xl">Try Again ↺</button>
+      <button id="bnxt" onclick="nxt()" class="hidden fn-btn-green flex-1 font-display text-xl py-3.5 rounded-xl">Next Word →</button>
+      <button id="bskp" onclick="nxt()" class="fn-btn-ghost px-5 font-bold uppercase text-sm rounded-xl">Skip →</button>
+    </div>
+  </section>
+
+  <section id="v3" class="hidden fn-panel rounded-2xl p-8 text-center border-yellow-400">
+    <div class="text-6xl mb-2">👑</div>
+    <div class="inline-block bg-yellow-400 text-slate-950 font-display text-sm px-4 py-1 mb-2" style="transform:skewX(-8deg);"><span style="transform:skewX(8deg);" class="inline-block">#1 Victory Royale!</span></div>
+    <h2 class="font-display text-4xl sm:text-5xl text-yellow-300 italic drop-shadow-[0_4px_0_rgba(0,0,0,0.65)] mb-2">Well Done!</h2>
+    <p id="sc" class="text-lg font-bold text-sky-200 mb-7"></p>
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+      <button onclick="start()" class="fn-btn-yellow font-display text-xl px-7 py-3.5 rounded-xl">Play Again ↺</button>
+      <button onclick="showList()" class="fn-btn-ghost font-bold uppercase tracking-wider px-6 py-3.5 rounded-xl">Back to Lobby</button>
+    </div>
+  </section>
 </main>
 <script>
 const L=${safeJson};let i=0,s=0;
-document.getElementById('t').textContent=L.title;
+document.getElementById('t').textContent=L.title||"This Week's List";
+document.getElementById('lb').textContent=L.lang==='mt'?'🇲🇹 Maltese Mode':'🇬🇧 English Mode';
+const words=L.words||[];
+document.getElementById('wc').textContent=words.length+' word'+(words.length===1?'':'s');
 const c=document.getElementById('chips');
-(L.words||[]).forEach(w=>{const sp=document.createElement('span');sp.className='bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl text-sm';sp.textContent=w;c.appendChild(sp)});
-if(L.lang==='mt'){const mk=document.getElementById('mtkeys');mk.classList.remove('hidden');['ċ','ġ','ħ','ż'].forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.className='w-11 h-11 rounded-xl bg-amber-100 font-bold text-lg';b.onclick=()=>{document.getElementById('inp').value+=ch;document.getElementById('inp').focus()};mk.appendChild(b)})}
+words.forEach((w,idx)=>{const li=document.createElement('li');li.className='bg-white/[0.04] border border-white/10 text-white font-semibold px-4 py-3 rounded-xl text-base tracking-wide flex items-center gap-3';li.innerHTML='<span class="font-display text-zinc-400 text-sm w-6 text-right">'+(idx+1)+'.</span><span>'+w+'</span>';c.appendChild(li)});
+if(L.lang==='mt'){const mk=document.getElementById('mtkeys');mk.classList.remove('hidden');['ċ','ġ','ħ','ż'].forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.className='w-12 h-12 rounded-xl bg-slate-800 hover:bg-sky-600 text-yellow-300 font-display text-2xl border-2 border-sky-400 shadow-md transition';b.onclick=()=>{document.getElementById('inp').value+=ch;document.getElementById('inp').focus()};mk.appendChild(b)})}
+function showList(){v1.classList.remove('hidden');v2.classList.add('hidden');v3.classList.add('hidden')}
 function start(){i=0;s=0;v1.classList.add('hidden');v3.classList.add('hidden');v2.classList.remove('hidden');load()}
-function load(){if(i>=L.words.length){v2.classList.add('hidden');v3.classList.remove('hidden');sc.textContent='Score: '+s+' / '+L.words.length;return}prog.textContent=(i+1)+' / '+L.words.length;inp.value='';peek.textContent=L.words[i];peek.classList.add('hidden');fb.classList.add('hidden');bchk.classList.remove('hidden');bnxt.classList.add('hidden');listen()}
-function listen(){const w=L.words[i];if(L.audio&&L.audio[w]){new Audio(L.audio[w]).play()}else if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(w);u.lang=L.lang==='mt'?'mt-MT':'en-GB';speechSynthesis.speak(u)}}
-function chk(){if(inp.value.trim().toLowerCase()===L.words[i].trim().toLowerCase()){s++;fb.textContent='Spot on! 🌟';fb.className='p-3 rounded-xl font-semibold mb-4 bg-emerald-100 text-emerald-800';bchk.classList.add('hidden');bnxt.classList.remove('hidden')}else{fb.textContent='Not quite — try again!';fb.className='p-3 rounded-xl font-semibold mb-4 bg-rose-100 text-rose-800'}}
+function load(){if(i>=words.length){v2.classList.add('hidden');v3.classList.remove('hidden');sc.textContent='You eliminated '+s+' out of '+words.length+' words!';return}prog.textContent=(i+1)+' / '+words.length;pbar.style.width=Math.round((i/words.length)*100)+'%';inp.value='';pword.textContent=words[i];peek.classList.add('hidden');fb.classList.add('hidden');bchk.classList.remove('hidden');bret.classList.add('hidden');bnxt.classList.add('hidden');bskp.classList.remove('hidden');inp.focus();listen()}
+function listen(){const w=words[i];if(L.audio&&L.audio[w]){new Audio(L.audio[w]).play().catch(()=>speak(w))}else{speak(w)}}
+function speak(w){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang=L.lang==='mt'?'mt-MT':'en-GB';u.rate=0.85;speechSynthesis.speak(u)}}
+function chk(){if(inp.value.trim().toLowerCase()===words[i].trim().toLowerCase()){s++;fb.textContent='Epic! Spot on spelling! 🌟';fb.className='text-center p-3.5 rounded-xl font-bold uppercase tracking-wide mb-4 border-2 bg-emerald-500/20 border-emerald-400 text-emerald-200';bchk.classList.add('hidden');bret.classList.add('hidden');bnxt.classList.remove('hidden');bskp.classList.add('hidden')}else{fb.textContent='Not quite — listen again and try once more!';fb.className='text-center p-3.5 rounded-xl font-bold uppercase tracking-wide mb-4 border-2 bg-rose-500/20 border-rose-400 text-rose-200';bchk.classList.add('hidden');bret.classList.remove('hidden')}}
+function retry(){fb.classList.add('hidden');bret.classList.add('hidden');bchk.classList.remove('hidden');inp.focus();listen()}
 function nxt(){i++;load()}
+document.getElementById('inp').addEventListener('keydown',e=>{if(e.key==='Enter'){if(!bchk.classList.contains('hidden'))chk();else if(!bnxt.classList.contains('hidden'))nxt();else if(!bret.classList.contains('hidden'))retry()}});
 <\/script></body></html>`;
         }
 
