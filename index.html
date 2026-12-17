@@ -431,7 +431,10 @@
                             playBtn.type = 'button';
                             playBtn.textContent = 'Play ▶';
                             playBtn.className = 'bg-[#f7ff19] hover:bg-white text-[#101014] text-xs font-bold px-3 py-2 rounded-xl';
-                            playBtn.onclick = () => new Audio(list.audio[currentVal]).play();
+                            playBtn.onclick = () => {
+                                const audioEl = new Audio(list.audio[currentVal]);
+                                audioEl.play().catch(() => showToast('Could not play audio recording.', 'error'));
+                            };
                             actions.appendChild(playBtn);
                         }
                     }
@@ -488,14 +491,26 @@
                 renderWordRows();
                 return;
             }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showToast('Microphone recording is not supported on this browser.', 'error');
+                return;
+            }
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
                 audioChunks = [];
-                mediaRecorder = new MediaRecorder(stream);
+                const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+                const supportedType = preferredTypes.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+                mediaRecorder = supportedType ? new MediaRecorder(stream, { mimeType: supportedType }) : new MediaRecorder(stream);
                 recordingWord = word;
-                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
                 mediaRecorder.onstop = () => {
-                    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const mimeType = (mediaRecorder && mediaRecorder.mimeType) || supportedType || 'audio/webm';
+                    const blob = new Blob(audioChunks, { type: mimeType });
+                    if (blob.size === 0) {
+                        showToast('No audio was captured. Please try again.', 'error');
+                        stream.getTracks().forEach(t => t.stop());
+                        return;
+                    }
                     const reader = new FileReader();
                     reader.onloadend = () => {
                         const list = getEditingList();
