@@ -339,6 +339,46 @@
             renderWordRows();
             showToast('Saved & set active!');
         }
+
+        function createNewList() {
+            applyEditorChangesToList(false);
+            const newList = {
+                id: 'list-' + Date.now(),
+                title: 'New Spelling List',
+                lang: 'en',
+                words: [''],
+                audio: {}
+            };
+            lists.unshift(newList);
+            editingListId = newList.id;
+            activeListId = newList.id;
+            saveListsToStorage();
+            renderTeacherSidebar();
+            loadEditorFields(editingListId);
+            document.getElementById('editor-title').focus();
+            showToast('New list created!');
+        }
+
+        function deleteCurrentList() {
+            if (lists.length <= 1) {
+                showToast('You need at least one list.', 'error');
+                return;
+            }
+            const idToDelete = editingListId;
+            lists = lists.filter(l => l.id !== idToDelete);
+            if (window.cloudDeleteList) {
+                window.cloudDeleteList(idToDelete);
+            }
+            editingListId = lists[0].id;
+            if (activeListId === idToDelete) {
+                activeListId = lists[0].id;
+            }
+            saveListsToStorage();
+            renderTeacherSidebar();
+            loadEditorFields(editingListId);
+            showToast('List deleted.', 'info');
+        }
+
         function renderWordRows(focusIndex = -1) {
             const list = getEditingList();
             const container = document.getElementById('word-rows-container');
