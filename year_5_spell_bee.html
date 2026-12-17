@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year 5 Spell Bee – Teacher Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 40%, #e0e7ff 100%);
+            min-height: 100vh;
+        }
+        .font-display { font-family: 'Fredoka', sans-serif; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+    <div class="max-w-5xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="flex flex-wrap items-center justify-between gap-4 mb-8">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-amber-400 flex items-center justify-center text-2xl shadow-md">🐝</div>
+                <div>
+                    <h1 class="font-display text-2xl sm:text-3xl font-bold text-indigo-950">Year 5 Spell Bee</h1>
+                    <p class="text-sm text-slate-600">Teacher Portal – Create weekly lists, record audio & share with class</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Sidebar: Saved Lists -->
+            <aside class="bg-white/95 backdrop-blur rounded-3xl shadow-lg border border-amber-200/80 p-5 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-display font-bold text-lg text-slate-800">Saved Lists</h2>
+                    <button onclick="createNewList()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-3 py-1.5 rounded-xl transition">
+                        + New
+                    </button>
+                </div>
+                <div id="sidebar-lists" class="flex flex-col gap-2"></div>
+            </aside>
+
+            <!-- Main Editor -->
+            <main class="md:col-span-2 flex flex-col gap-6">
+                <section class="bg-white/95 backdrop-blur rounded-3xl shadow-lg border border-amber-200/80 p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <h2 class="font-display font-bold text-xl text-indigo-950">Edit Spelling List</h2>
+                        <div class="flex gap-2">
+                            <button onclick="openKidPreviewPage()" class="bg-amber-400 hover:bg-amber-500 text-amber-950 font-bold text-sm px-4 py-2 rounded-xl shadow-sm transition">
+                                Preview for Kids ↗
+                            </button>
+                            <button onclick="deleteCurrentList()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm px-3 py-2 rounded-xl transition">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- List Title -->
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">List Title</label>
+                        <input id="editor-title" type="text" placeholder="e.g. Week 4 – Silent Letters"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none">
+                    </div>
+
+                    <!-- Language Chips -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Language</label>
+                        <div class="flex gap-2">
+                            <button id="lang-en" type="button" onclick="setEditorLang('en')" class="px-4 py-2 rounded-xl text-sm font-bold border transition">🇬🇧 English</button>
+                            <button id="lang-mt" type="button" onclick="setEditorLang('mt')" class="px-4 py-2 rounded-xl text-sm font-bold border transition">🇲🇹 Maltese</button>
+                        </div>
+                    </div>
+
+                    <!-- Words Textarea -->
+                    <div class="mb-5">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Words (one per line)</label>
+                        <textarea id="editor-words" rows="6" placeholder="beautiful&#10;believe&#10;calendar"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none font-mono text-sm"></textarea>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="saveAndActivate()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold px-6 py-3 rounded-xl shadow-md transition">
+                            Save & Set Active ✓
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Voice Recording Section -->
+                <section class="bg-white/95 backdrop-blur rounded-3xl shadow-lg border border-amber-200/80 p-6">
+                    <h3 class="font-display font-bold text-lg text-indigo-950 mb-1">Voice Recordings (Optional)</h3>
+                    <p class="text-sm text-slate-500 mb-4">Record your voice for each word. Students will hear your recording automatically on the shared link.</p>
+                    <div id="audio-word-list" class="flex flex-col gap-2"></div>
+                </section>
+
+                <!-- Share with Class Card -->
+                <section class="bg-indigo-950 text-white rounded-3xl shadow-lg p-6">
+                    <h3 class="font-display font-bold text-xl mb-1">Share with Class</h3>
+                    <p class="text-sm text-indigo-200 mb-4">Copy this link and paste it into Microsoft Teams. Students will only see the kid spelling game—never this Teacher Portal.</p>
+                    <button onclick="copyShareLink()" class="w-full sm:w-auto bg-amber-400 hover:bg-amber-300 text-amber-950 font-display font-bold px-6 py-3 rounded-xl shadow-md transition">
+                        Copy Share Link for Class
+                    </button>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Optional Cloud Storage Module (Safe Fallback) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, collection, getDocs, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'year5-spell-bee';
+        let db = null;
+        let currentUser = null;
+
+        async function initCloudStorage() {
+            try {
+                if (typeof __firebase_config === 'undefined') return false;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+                return !!currentUser;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        window.cloudSaveList = async function (list) {
+            if (!db || !currentUser || !list || !list.id) return false;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'lists', list.id);
+                await setDoc(ref, {
+                    id: list.id,
+                    title: list.title || 'Untitled List',
+                    lang: list.lang || 'en',
+                    words: Array.isArray(list.words) ? list.words : [],
+                    audio: list.audio || {},
+                    updatedAt: Date.now()
+                });
+                return true;
+            } catch (e) {
+                return false;
+            }
+        };
+
+        window.cloudDeleteList = async function (listId) {
+            if (!db || !currentUser || !listId) return false;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'lists', listId);
+                await deleteDoc(ref);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        };
+
+        window.cloudLoadLists = async function () {
+            if (!db || !currentUser) return null;
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'lists');
+                const snap = await getDocs(colRef);
+                const loaded = [];
+                snap.forEach(d => loaded.push(d.data()));
+                loaded.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                return loaded;
+            } catch (e) {
+                return null;
+            }
+        };
+
+        window.cloudLoadSingleList = async function (listId) {
+            if (!db || !currentUser || !listId) return null;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'lists', listId);
+                const snap = await getDoc(ref);
+                return snap.exists() ? snap.data() : null;
+            } catch (e) {
+                return null;
+            }
+        };
+
+        window.cloudReadyPromise = initCloudStorage();
+    </script>
+
+    <!-- Main Teacher Portal Logic -->
+    <script>
+        const STORAGE_KEY = 'year5_spell_bee_lists_v2';
+        const ACTIVE_ID_KEY = 'year5_spell_bee_active_id_v2';
+
+        let lists = [];
+        let activeListId = null;
+        let editingListId = null;
+        let mediaRecorder = null;
+        let recordingWord = null;
+        let audioChunks = [];
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'error' ? 'bg-rose-600 text-white' : (type === 'info' ? 'bg-indigo-700 text-white' : 'bg-emerald-600 text-white');
+            toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold transition`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function getEditingList() {
+            return lists.find(l => l.id === editingListId) || lists[0];
+        }
+
+        function loadLists() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                lists = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                lists = [];
+            }
+            if (!Array.isArray(lists) || lists.length === 0) {
+                lists = [{
+                    id: 'list-' + Date.now(),
+                    title: 'Week 1 – English',
+                    lang: 'en',
+                    words: ['beautiful', 'believe', 'calendar', 'favourite', 'library', 'separate'],
+                    audio: {}
+                }];
+            }
+            activeListId = localStorage.getItem(ACTIVE_ID_KEY) || lists[0].id;
+            editingListId = activeListId;
+        }
+
+        function saveListsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(lists));
+                localStorage.setItem(ACTIVE_ID_KEY, activeListId);
+            } catch (e) {
+                showToast('Browser storage is full.', 'error');
+            }
+            const editing = getEditingList();
+            if (editing && window.cloudSaveList) {
+                window.cloudSaveList(editing);
+            }
+        }
+
+        function renderTeacherSidebar() {
+            const container = document.getElementById('sidebar-lists');
+            container.innerHTML = '';
+            lists.forEach(list => {
+                const btn = document.createElement('button');
+                const isSelected = list.id === editingListId;
+                btn.className = `w-full text-left px-3.5 py-2.5 rounded-xl border transition ${isSelected ? 'bg-indigo-50 border-indigo-400 text-indigo-950 font-bold' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}`;
+                btn.innerHTML = `
+                    <div class="truncate text-sm">${list.title || 'Untitled List'}</div>
+                    <div class="text-xs text-slate-500 mt-0.5">${list.lang === 'mt' ? '🇲🇹 Maltese' : '🇬🇧 English'} · ${(list.words || []).length} words</div>
+                `;
+                btn.onclick = () => {
+                    applyEditorChangesToList(false);
+                    editingListId = list.id;
+                    renderTeacherSidebar();
+                    loadEditorFields(editingListId);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function loadEditorFields(id) {
+            const list = lists.find(l => l.id === id);
+            if (!list) return;
+            document.getElementById('editor-title').value = list.title || '';
+            document.getElementById('editor-words').value = (list.words || []).join('\n');
+            setEditorLang(list.lang || 'en', false);
+            renderAudioWordList();
+        }
+
+        function setEditorLang(lang, save = true) {
+            const list = getEditingList();
+            if (list) list.lang = lang;
+            const enBtn = document.getElementById('lang-en');
+            const mtBtn = document.getElementById('lang-mt');
+            if (lang === 'mt') {
+                mtBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-indigo-600 text-white border-indigo-600 transition';
+                enBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-white text-slate-700 border-slate-300 transition';
+            } else {
+                enBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-indigo-600 text-white border-indigo-600 transition';
+                mtBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold border bg-white text-slate-700 border-slate-300 transition';
+            }
+            if (save) saveListsToStorage();
+        }
+
+        function applyEditorChangesToList(showFeedback = false) {
+            const list = getEditingList();
+            if (!list) return;
+            list.title = document.getElementById('editor-title').value.trim() || 'Untitled List';
+            list.words = document.getElementById('editor-words').value
+                .split('\n')
+                .map(w => w.trim())
+                .filter(Boolean);
+            if (!list.audio) list.audio = {};
+            if (showFeedback) showToast('List saved!');
+        }
+
+        function saveAndActivate() {
+            applyEditorChangesToList(false);
+            activeListId = editingListId;
+            saveListsToStorage();
+            renderTeacherSidebar();
+            renderAudioWordList();
+            showToast('Saved & set active!');
+        }
+
+        function createNewList() {
+            applyEditorChangesToList(false);
+            const newList = {
+                id: 'list-' + Date.now(),
+                title: 'New Spelling List',
+                lang: 'en',
+                words: ['example'],
+                audio: {}
+            };
+            lists.unshift(newList);
+            editingListId = newList.id;
+            activeListId = newList.id;
+            saveListsToStorage();
+            renderTeacherSidebar();
+            loadEditorFields(editingListId);
+            showToast('Created new list.');
+        }
+
+        function deleteCurrentList() {
+            if (lists.length <= 1) {
+                showToast('You need at least one list.', 'info');
+                return;
+            }
+            const deletedId = editingListId;
+            lists = lists.filter(l => l.id !== deletedId);
+            editingListId = lists[0].id;
+            activeListId = lists[0].id;
+            saveListsToStorage();
+            if (window.cloudDeleteList) window.cloudDeleteList(deletedId);
+            renderTeacherSidebar();
+            loadEditorFields(editingListId);
+            showToast('List deleted.', 'info');
+        }
+
+        function renderAudioWordList() {
+            const list = getEditingList();
+            const container = document.getElementById('audio-word-list');
+            container.innerHTML = '';
+            const words = (list && list.words) || [];
+            if (words.length === 0) {
+                container.innerHTML = '<p class="text-sm text-slate-400">Add words above to record audio clips.</p>';
+                return;
+            }
+            words.forEach(word => {
+                const hasAudio = list.audio && !!list.audio[word];
+                const isRec = recordingWord === word;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5';
+                row.innerHTML = `<span class="font-medium text-sm text-slate-800">${word}</span>`;
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-2';
+
+                const recBtn = document.createElement('button');
+                recBtn.textContent = isRec ? 'Stop ■' : 'Record ●';
+                recBtn.className = isRec
+                    ? 'bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg';
+                recBtn.onclick = () => toggleRecordWord(word);
+                actions.appendChild(recBtn);
+
+                if (hasAudio) {
+                    const playBtn = document.createElement('button');
+                    playBtn.textContent = 'Play ▶';
+                    playBtn.className = 'bg-amber-400 hover:bg-amber-500 text-amber-950 text-xs font-bold px-3 py-1.5 rounded-lg';
+                    playBtn.onclick = () => new Audio(list.audio[word]).play();
+                    actions.appendChild(playBtn);
+
+                    const delBtn = document.createElement('button');
+                    delBtn.textContent = 'Delete';
+                    delBtn.className = 'bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold px-2.5 py-1.5 rounded-lg';
+                    delBtn.onclick = () => {
+                        delete list.audio[word];
+                        saveListsToStorage();
+                        renderAudioWordList();
+                    };
+                    actions.appendChild(delBtn);
+                }
+
+                row.appendChild(actions);
+                container.appendChild(row);
+            });
+        }
+
+        async function toggleRecordWord(word) {
+            if (recordingWord === word && mediaRecorder) {
+                mediaRecorder.stop();
+                recordingWord = null;
+                renderAudioWordList();
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioChunks = [];
+                mediaRecorder = new MediaRecorder(stream);
+                recordingWord = word;
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        const list = getEditingList();
+                        if (!list.audio) list.audio = {};
+                        list.audio[word] = reader.result;
+                        saveListsToStorage();
+                        renderAudioWordList();
+                        showToast(`Saved audio for "${word}"`);
+                    };
+                    reader.readAsDataURL(blob);
+                    stream.getTracks().forEach(t => t.stop());
+                };
+                mediaRecorder.start();
+                renderAudioWordList();
+            } catch (e) {
+                showToast('Microphone access denied or unavailable.', 'error');
+            }
+        }
+
+        function generateStandaloneKidHtml(list) {
+            const safeJson = JSON.stringify(list).replace(/</g, '\\u003c');
+            return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${list.title || 'Year 5 Spell Bee'}</title>
+<script src="https://cdn.tailwindcss.com"><\/script>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#fffbeb,#fef3c7,#e0e7ff);min-height:100vh}.font-display{font-family:'Fredoka',sans-serif}</style>
+</head>
+<body class="text-slate-800 flex items-center justify-center min-h-screen p-4">
+<main class="max-w-xl w-full bg-white/95 rounded-3xl shadow-xl border border-amber-200 p-6 sm:p-8 text-center">
+  <div class="inline-flex items-center gap-2 bg-amber-400 text-amber-950 font-display font-bold px-4 py-1 rounded-full text-sm mb-3">🐝 Year 5 Spell Bee</div>
+  <h1 id="t" class="font-display text-3xl font-bold text-indigo-950 mb-4"></h1>
+  <div id="v1">
+    <div id="chips" class="flex flex-wrap justify-center gap-2 mb-6"></div>
+    <button onclick="start()" class="w-full bg-indigo-600 text-white font-display font-bold py-4 rounded-2xl text-lg">Start Writing Practice →</button>
+  </div>
+  <div id="v2" class="hidden">
+    <p id="prog" class="text-sm font-bold text-indigo-700 mb-4"></p>
+    <div class="flex justify-center gap-3 mb-4">
+      <button onclick="listen()" class="bg-amber-400 text-amber-950 font-bold px-5 py-2.5 rounded-xl">🔊 Listen</button>
+      <button onclick="document.getElementById('peek').classList.toggle('hidden')" class="bg-slate-100 px-5 py-2.5 rounded-xl font-semibold">👀 Show Word</button>
+    </div>
+    <div id="peek" class="hidden font-display text-2xl font-bold text-indigo-700 mb-3"></div>
+    <input id="inp" class="w-full text-center text-2xl font-display font-bold py-3 px-4 rounded-2xl border-2 border-slate-200 mb-4 outline-none" placeholder="Type here...">
+    <div id="mtkeys" class="hidden flex justify-center gap-2 mb-4"></div>
+    <div id="fb" class="hidden p-3 rounded-xl font-semibold mb-4"></div>
+    <button id="bchk" onclick="chk()" class="w-full bg-indigo-600 text-white font-display font-bold py-3.5 rounded-2xl">Check Spelling ✓</button>
+    <button id="bnxt" onclick="nxt()" class="hidden w-full bg-emerald-600 text-white font-display font-bold py-3.5 rounded-2xl">Next Word →</button>
+  </div>
+  <div id="v3" class="hidden">
+    <div class="text-5xl mb-2">🏆</div>
+    <h2 class="font-display text-2xl font-bold mb-2">Well Done!</h2>
+    <p id="sc" class="mb-5 text-slate-600"></p>
+    <button onclick="start()" class="bg-indigo-600 text-white font-bold px-6 py-3 rounded-xl">Practice Again ↺</button>
+  </div>
+</main>
+<script>
+const L=${safeJson};let i=0,s=0;
+document.getElementById('t').textContent=L.title;
+const c=document.getElementById('chips');
+(L.words||[]).forEach(w=>{const sp=document.createElement('span');sp.className='bg-amber-50 border border-amber-200 px-3 py-1 rounded-xl text-sm';sp.textContent=w;c.appendChild(sp)});
+if(L.lang==='mt'){const mk=document.getElementById('mtkeys');mk.classList.remove('hidden');['ċ','ġ','ħ','ż'].forEach(ch=>{const b=document.createElement('button');b.textContent=ch;b.className='w-11 h-11 rounded-xl bg-amber-100 font-bold text-lg';b.onclick=()=>{document.getElementById('inp').value+=ch;document.getElementById('inp').focus()};mk.appendChild(b)})}
+function start(){i=0;s=0;v1.classList.add('hidden');v3.classList.add('hidden');v2.classList.remove('hidden');load()}
+function load(){if(i>=L.words.length){v2.classList.add('hidden');v3.classList.remove('hidden');sc.textContent='Score: '+s+' / '+L.words.length;return}prog.textContent=(i+1)+' / '+L.words.length;inp.value='';peek.textContent=L.words[i];peek.classList.add('hidden');fb.classList.add('hidden');bchk.classList.remove('hidden');bnxt.classList.add('hidden');listen()}
+function listen(){const w=L.words[i];if(L.audio&&L.audio[w]){new Audio(L.audio[w]).play()}else if('speechSynthesis' in window){const u=new SpeechSynthesisUtterance(w);u.lang=L.lang==='mt'?'mt-MT':'en-GB';speechSynthesis.speak(u)}}
+function chk(){if(inp.value.trim().toLowerCase()===L.words[i].trim().toLowerCase()){s++;fb.textContent='Spot on! 🌟';fb.className='p-3 rounded-xl font-semibold mb-4 bg-emerald-100 text-emerald-800';bchk.classList.add('hidden');bnxt.classList.remove('hidden')}else{fb.textContent='Not quite — try again!';fb.className='p-3 rounded-xl font-semibold mb-4 bg-rose-100 text-rose-800'}}
+function nxt(){i++;load()}
+<\/script></body></html>`;
+        }
+
+        function openKidPreviewPage() {
+            applyEditorChangesToList(false);
+            const list = getEditingList();
+            const blob = new Blob([generateStandaloneKidHtml(list)], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            window.open(url, '_blank');
+        }
+
+        function copyShareLink() {
+            applyEditorChangesToList(false);
+            const list = getEditingList();
+            const payload = { id: list.id, title: list.title, lang: list.lang, words: list.words };
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+            const url = new URL(window.location.href);
+            url.searchParams.set('view', 'student');
+            url.searchParams.set('list', list.id);
+            url.searchParams.set('data', encoded);
+
+            const textArea = document.createElement('textarea');
+            textArea.value = url.toString();
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            textArea.remove();
+            showToast('Share link copied for class!');
+        }
+
+        async function initApp() {
+            if (window.cloudReadyPromise) {
+                await window.cloudReadyPromise;
+            }
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('view') === 'student') {
+                const listId = params.get('list');
+                if (listId && window.cloudLoadSingleList) {
+                    const cloudList = await window.cloudLoadSingleList(listId);
+                    if (cloudList) {
+                        document.open();
+                        document.write(generateStandaloneKidHtml(cloudList));
+                        document.close();
+                        return;
+                    }
+                }
+                if (params.get('data')) {
+                    try {
+                        const decoded = JSON.parse(decodeURIComponent(escape(atob(params.get('data')))));
+                        document.open();
+                        document.write(generateStandaloneKidHtml(decoded));
+                        document.close();
+                        return;
+                    } catch (e) {
+                        // Fall through
+                    }
+                }
+            }
+            loadLists();
+            if (window.cloudLoadLists) {
+                const cloudLists = await window.cloudLoadLists();
+                if (cloudLists && cloudLists.length > 0) {
+                    lists = cloudLists;
+                    lists.forEach(l => { if (!l.audio) l.audio = {}; });
+                    activeListId = lists[0].id;
+                    editingListId = activeListId;
+                }
+            }
+            renderTeacherSidebar();
+            loadEditorFields(editingListId);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
